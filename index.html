@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#0b0608" />
+    <meta name="format-detection" content="telephone=no" />
+    <title>PROJECT: FINE SHYT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+
+
+
+
+   
+
+
+  </head>
+
+
+  <body>
+    <div class="lobby" id="lobby" role="application" aria-label="Game lobby">
+      <div class="lobby__bg" aria-hidden="true"></div>
+      <div class="lobby__vignette" aria-hidden="true"></div>
+      <div class="lobby__grain" aria-hidden="true"></div>
+      <div class="lobby__embers" aria-hidden="true"></div>
+
+
+     
+
+
+
+      <aside class="lobby__panel">
+        <p class="lobby__subtitle">CHAPTER 1 </p>
+        <h1 class="lobby__title">
+          <span class="lobby__title-line">JANNATUL FERDOUS</span>
+          <span class="lobby__title-line lobby__title-line--accent">MAISHA</span>
+        </h1>
+
+        <nav class="lobby__menu" aria-label="Main menu">
+          <button class="menu-item" type="button" data-action="continue">Continue</button>
+          <button class="menu-item menu-item--primary" type="button" data-action="new-game" id="newGameBtn">
+            New Game
+          </button>
+          <button class="menu-item" type="button" data-action="STORY">STORY</button>
+          <button class="menu-item menu-item--muted" type="button" data-action="SETTINGS">SETTINGS</button>
+          <button class="menu-item menu-item--muted" type="button" data-action="exit">Exit</button>
+          
+        </nav>
+      </aside>
+
+      <p class="lobby__tap-hint" id="tapHint" aria-live="polite">READ THE STORY FIRST</p>
+
+      <dialog class="modal" id="settingsModal" aria-labelledby="settingsTitle">
+        <div class="modal__card">
+          <h2 class="modal__title" id="settingsTitle">Settings</h2>
+          <label class="modal__row" for="musicVolume">
+            <span>Music volume</span>
+            <input id="musicVolume" type="range" min="0" max="1" step="0.05" value="0.7" />
+          </label>
+          <div class="modal__actions">
+            <button class="modal__btn" type="button" id="closeSettings">Close</button>
+          </div>
+        </div>
+      </dialog>
+
+      <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    </div>
+
+    <div id="game-container" class="game" hidden aria-label="Gameplay">
+      <div class="game__bg" aria-hidden="true"></div>
+      <div class="game__vignette" aria-hidden="true"></div>
+
+      <header class="game__top">
+        <p class="game__dev-warning">
+         
+        </p>
+        <div class="game__level-tracker">
+          <span class="game__level-label">Level</span>
+          <span class="game__level-value" id="levelDisplay">1/10</span>
+        </div>
+      </header>
+
+      <main class="game__main">
+        <div class="game__timer-block">
+          <p class="game__timer-label">Time remaining</p>
+          <div class="game__timer" id="timerDisplay" aria-live="assertive">19</div>
+        </div>
+
+        <section class="game__encounter" aria-labelledby="encounterLabel">
+          <p class="game__encounter-label" id="encounterLabel">A Question from HAKLA</p>
+          <p class="game__question" id="questionText">Loading encounter…</p>
+        </section>
+
+        
+      </main>
+
+      <footer class="game__answers" aria-label="Answer choices">
+        <button class="answer-btn" type="button" data-slot="left-above" id="answerLeftAbove">
+          <span class="answer-btn__corner">OPTION 1</span>
+          <span class="answer-btn__text"></span>
+        </button>
+        <button class="answer-btn" type="button" data-slot="right-above" id="answerRightAbove">
+          <span class="answer-btn__corner">OPTION 2</span>
+          <span class="answer-btn__text"></span>
+        </button>
+        <button class="answer-btn" type="button" data-slot="left-down" id="answerLeftDown">
+          <span class="answer-btn__corner">OPTION 3</span>
+          <span class="answer-btn__text"></span>
+        </button>
+        <button class="answer-btn" type="button" data-slot="right-down" id="answerRightDown">
+          <span class="answer-btn__corner">OPTION 4</span>
+          <span class="answer-btn__text"></span>
+        </button>
+      </footer>
+
+    </div>
+
+    <div class="outcome" id="outcomePanel" hidden aria-hidden="true">
+      <div class="outcome__backdrop"></div>
+      <div class="outcome__card" role="dialog" aria-labelledby="outcomeEyebrow" aria-modal="true">
+        <p class="outcome__eyebrow" id="outcomeEyebrow">Result</p>
+        <p class="outcome__text" id="outcomeText"></p>
+        <button class="outcome__btn" type="button" id="outcomeActionBtn">Continue</button>
+      </div>
+    </div>
+
+    <div class="game-over" id="gameOver" hidden aria-hidden="true">
+      <div class="game-over__backdrop"></div>
+      <div class="game-over__card">
+        <p class="game-over__eyebrow">You got</p>
+        <h2 class="game-over__title">TIME OUT!</h2>
+        <p class="game-over__sub" id="gameOverReason">Time ran out.</p>
+        <button class="game-over__btn" type="button" id="tryAgainBtn">Try Again</button>
+      </div>
+    </div>
+
+    <audio id="lobbyMusic" loop preload="auto" playsinline>
+      <source src="assets/lobby-music.mp3" type="audio/mpeg" />
+    </audio>
+
+    <script src="script.js" defer></script>
+
+
+
+
+
+
+
+
+    <meta name="viewport"content="width=device-width, initial-scale=1.0">
+
+
+
+
+
+
+
+
+
+
+    <div id="storyOverlay" class="overlay hidden">
+      <div class="resident-evil-box">
+          <h2 class="re-title">CHAPTER: 1<br><span class="re-subtitle">NIGHT OF THE FALLEN KINGDOM</span></h2>
+          
+          <div class="re-content">
+              <p>The cold wind howled through the endless black cave like the whisper of dead souls. Water dripped from the ceiling… drop… drop… drop… echoing in the darkness like a countdown to doom.
+
+                Princess  Maisha slowly opened her crimson eyes.
+                
+                Her head throbbed with pain.
+                
+                She was lying on a floor made of ancient black stone covered with glowing red symbols. Around her stood gigantic pillars chained with skulls of forgotten warriors. Purple flames floated in the air without burning anything, and somewhere deep inside the cave… something was breathing.
+                
+                Heavy.
+                
+                Slow.
+                
+                Monstrous.
+                
+                Maisha quickly stood up, her silver-black royal dress torn at the edges. Her long dark hair flowed behind her like shadows dancing in the wind.</p>
+
+
+
+             <p>“Where… am I…?”
+
+              Then memories flashed inside her mind like broken pieces of glass.
+              
+              The Kingdom of Nocterya.
+              
+              The land of eternal moonlight.
+              
+              A kingdom feared by all nations.
+              
+              Ruled by the legendary king—
+              
+              King Azrath Velmourne.
+              
+              The Shadow King.
+              
+              A man whose sword could split mountains and whose name alone silenced wars.
+              
+              But three nights ago, something impossible happened.
+              
+              The royal palace was attacked.
+              
+              Not by an army.
+              
+              Not by humans.
+              
+              But by creatures from the Abyss.
+             </p>
+
+
+<p>
+  Monsters covered in black armor with glowing hollow eyes descended from the sky during the Blood Moon Festival. The entire kingdom drowned in screams and fire.
+
+  Maisha remembered standing beside her father in the throne hall while blood stained the marble floor.
+  
+  King Azrath held his cursed sword, “Nightfang,” in one hand while dark flames consumed the hall around him.
+  
+  “Maisha,” he said with cold eyes, “if the Abyss awakens… never trust the light.”
+
+</p>
+
+
+<p>
+
+  Before she could ask what he meant—
+
+  BOOM.
+  
+  The palace walls exploded.
+  
+  A tall masked man appeared from the flames.
+  
+  The Abyss Prophet.
+  
+  The man whispered only one sentence:
+  
+  “The princess carries the final key.”
+  
+  Then everything went dark.
+  
+  Now…
+  
+  She was here.
+  
+  Inside a cave no one should ever enter.
+  
+  The Cave of Vhalzor.
+  
+</p>
+
+
+
+
+
+<p>
+  A forbidden place said to be the prison of an ancient demon god.
+
+  Maisha began walking toward the exit, her heartbeat echoing louder with every step.
+  
+  But suddenly—
+  
+  CLANG.
+  
+  A gigantic black spear blocked her path.
+  
+  A massive armored guard emerged from the shadows. His armor looked fused with flesh, and blue fire burned inside his helmet.
+  
+  “The one who enters this cave… can never leave.”
+  
+  Maisha stepped back but raised her head proudly.
+  
+  “I’m your princess. Let me go out.”
+  
+  The guard remained silent for a moment.
+  
+  Then he spoke in a terrifying deep voice.
+  
+  “If you are our princess… show your royal ring.”
+  
+  Maisha froze.
+  
+  Her hand instantly moved toward her finger.
+  
+  Empty.
+  
+  The Royal Ring of Nocterya was gone.
+  
+  A cold fear crawled down her spine.
+  
+  Impossible.
+  
+  That ring was never supposed to leave her hand.
+  
+  It carried the blood seal of the Velmourne family.
+  
+  Only the true heir of the Shadow Throne could wear it.
+  
+</p>
+
+
+
+<p>
+  Then suddenly—
+
+FLASH.
+
+Another memory struck her.
+
+While the palace burned…
+
+Someone had held her hand.
+
+A man with silver eyes.
+
+And before darkness consumed her consciousness—
+
+He removed the royal ring.
+
+But why?
+
+Who was he?
+
+The cave guard slowly stepped closer.
+
+The sound of his armor scraping against stone echoed like death itself.
+
+“If you are truly our princess,” he growled,
+
+“Then answer this questions.…...
+
+</p>
+
+
+
+
+              
+              
+  
+          </div>
+  
+          <div class="re-footer">
+              <button id="closeStoryBtn" onclick="document.getElementById('storyOverlay').classList.add('hidden')">
+                  <span class="circle-b">B</span> Back
+              </button>
+          </div>
+      </div>
+  </div>
+
+
+
+
+
+  <div id="shutdownOverlay" class="overlay hidden">
+    <div class="shutdown-text">
+        <h1 class="shutdown-title">SYSTEM SHUTDOWN</h1>
+        <p>NEXT CHAPTER WILL BE RELEASED ON MAY 26, 2027</p>
+    </div>
+</div>
+
+
+
+
+<body>
+  <img src="Background.png" id="lobbyBgImage" alt="Lobby Background">
+
+
+
+
+
+
+  <audio id="lobbyMusic" loop prefetch="auto">
+    <source src="assets/lobby-music.mp3" type="audio/mpeg">
+</audio>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  </body>
+</html>
